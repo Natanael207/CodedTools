@@ -327,11 +327,11 @@
     </div>
   </div>
 
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" crossorigin="anonymous"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" crossorigin="anonymous"></script>
-  <script src="https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js" crossorigin="anonymous"></script>
-  <script src="https://unpkg.com/@ffmpeg/ffmpeg@0.11.6/dist/ffmpeg.min.js" crossorigin="anonymous"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" crossorigin="anonymous"></script>
+  <script src="./lib/pdf.min.js" crossorigin="anonymous"></script>
+  <script src="./lib/jszip.min.js" crossorigin="anonymous"></script>
+  <script src="./lib/heic2any.min.js" crossorigin="anonymous"></script>
+  <script src="./lib/ffmpeg.min.js" crossorigin="anonymous"></script>
+  <script src="./lib/jspdf.umd.min.js" crossorigin="anonymous"></script>
 
 <script>
 (() => {
@@ -985,7 +985,7 @@
 
   async function ensurePdfJsWorker() {
     if (window.pdfjsLib && !window.pdfjsLib.__workerConfigured) {
-      window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc = './lib/pdf.worker.min.js';
       window.pdfjsLib.__workerConfigured = true;
     }
   }
@@ -1040,7 +1040,7 @@
       const { createFFmpeg } = FFmpeg;
       ffmpeg = createFFmpeg({
         log: false,
-        corePath: 'https://unpkg.com/@ffmpeg/core@0.11.0/dist/ffmpeg-core.js'
+        corePath: './lib/ffmpeg-core.js'
       });
       ffmpeg.setProgress(({ ratio }) => {
         if (onProgress && ratio >= 0 && ratio <= 1) {
