@@ -1,0 +1,1298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Media Converter</title>
+<script src="./lib/coi-serviceworker.js"></script>
+<style>
+  :root {
+    /* Default: light mode */
+    --bg: #f5f7fb;
+    --panel: #ffffff;
+    --panel2: #f3f6fa;
+    --line: #d7e1ee;
+    --text: #18212b;
+    --muted: #5f6f82;
+    --accent: #3f7ee8;
+    --accent2: #2f6fe0;
+    --ok: #1f9d57;
+    --warn: #c58a00;
+    --err: #d95353;
+    --radius: 12px;
+    --input-bg: #ffffff;
+    --drop-bg: #f8fafc;
+    --drop-hover: #f1f6ff;
+    --drag-bg: #edf4ff;
+    --progress-track: #e9eef5;
+    --progress-border: #d7e1ee;
+    --bundle-bg: #f8fafc;
+    --bundle-item-border: #e1e8f2;
+    --shadow: rgba(15, 23, 42, 0.08);
+    --ok-text: #1f8a4c; --ok-border: rgba(31,138,76,.35); --ok-bg: rgba(31,138,76,.08);
+    --err-text: #d44a4a; --err-border: rgba(212,74,74,.35); --err-bg: rgba(212,74,74,.08);
+    --warn-text: #a06a00; --warn-border: rgba(160,106,0,.35); --warn-bg: rgba(160,106,0,.08);
+    --work-text: #3b74d8; --work-border: rgba(59,116,216,.35); --work-bg: rgba(59,116,216,.08);
+  }
+  [data-theme="dark"] {
+    --bg: #0f1115;
+    --panel: #171b22;
+    --panel2: #1d232d;
+    --line: #2a3442;
+    --text: #e7edf5;
+    --muted: #97a6b8;
+    --accent: #4c8bf5;
+    --accent2: #2f6fe0;
+    --ok: #34c26b;
+    --warn: #eab308;
+    --err: #f06a6a;
+    --input-bg: #141922;
+    --drop-bg: #141922;
+    --drop-hover: #161d2a;
+    --drag-bg: #162033;
+    --progress-track: #0f141c;
+    --progress-border: #263142;
+    --bundle-bg: #141922;
+    --bundle-item-border: #232c38;
+    --shadow: rgba(0,0,0,.35);
+    --ok-text: #8ee2ad; --ok-border: rgba(52,194,107,.35); --ok-bg: rgba(52,194,107,.08);
+    --err-text: #f5a3a3; --err-border: rgba(240,106,106,.35); --err-bg: rgba(240,106,106,.08);
+    --warn-text: #f5dd8a; --warn-border: rgba(234,179,8,.35); --warn-bg: rgba(234,179,8,.08);
+    --work-text: #b9d3ff; --work-border: rgba(76,139,245,.35); --work-bg: rgba(76,139,245,.08);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+  body { background: var(--bg); color: var(--text); font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; line-height: 1.4; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 24px 16px 40px; }
+  header { margin-bottom: 20px; display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+  .header-actions { display: flex; align-items: center; gap: 10px; padding-top: 4px; }
+  .theme-switch { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); }
+  .theme-icon { font-size: 15px; line-height: 1; }
+  .switch { position: relative; display: inline-block; width: 42px; height: 24px; }
+  .switch input { opacity: 0; width: 0; height: 0; position: absolute; }
+  .slider { position: absolute; inset: 0; cursor: pointer; background: var(--line); border-radius: 999px; transition: .2s; }
+  .slider::before { content: ''; position: absolute; width: 18px; height: 18px; left: 3px; top: 3px; background: var(--panel); border-radius: 50%; transition: .2s; box-shadow: 0 1px 3px var(--shadow); }
+  .switch input:checked + .slider,
+  [data-theme="dark"] .switch .slider { background: var(--accent); }
+  .switch input:checked + .slider::before,
+  [data-theme="dark"] .switch .slider::before { transform: translateX(18px); }
+  .switch input:focus-visible + .slider { outline: 2px solid var(--accent); outline-offset: 2px; }
+  h1 { margin: 0 0 6px; font-size: 28px; font-weight: 700; }
+  .grid { display: grid; grid-template-columns: 1.4fr .9fr; gap: 16px; align-items: start; }
+  @media (max-width: 980px) { .grid { grid-template-columns: 1fr; } }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; }
+  .card h2 { margin: 0 0 12px; font-size: 15px; font-weight: 600; color: #d7e3f3; }
+  .muted { color: var(--muted); font-size: 13px; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .spacer { flex: 1; }
+
+  .drop { position: relative; display: block; width: 100%; border: 1px dashed var(--line); border-radius: 12px; padding: 28px 16px; text-align: center; background: var(--drop-bg); transition: .15s; cursor: pointer; }
+  .drop:hover { border-color: var(--accent); background: var(--drop-hover); }
+  .drop.dragover { border-color: var(--accent); background: var(--drag-bg); }
+  .drop:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .drop strong { display: block; margin-bottom: 4px; font-size: 15px; }
+  .drop input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+
+  .btn { border: 1px solid var(--line); background: var(--panel2); color: var(--text); padding: 9px 14px; border-radius: 9px; font: inherit; font-size: 14px; cursor: pointer; transition: .15s; white-space: nowrap; }
+  .btn:hover { border-color: #4a5f7d; }
+  .btn:disabled { opacity: .55; cursor: not-allowed; }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+  .btn.primary:hover:not(:disabled) { background: var(--accent2); }
+  .btn.ghost { background: transparent; }
+  .btn.small { padding: 6px 10px; font-size: 12px; }
+
+  .toolbar { margin-top: 14px; margin-bottom: 10px; }
+  .file-list { display: flex; flex-direction: column; gap: 8px; min-height: 40px; }
+  .file { padding: 10px 12px; background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; }
+  .file-main { display: grid; grid-template-columns: minmax(0, 1.5fr) 120px 140px minmax(0, 1.2fr) auto; gap: 10px; align-items: center; }
+  @media (max-width: 900px) { .file-main { grid-template-columns: 1fr 1fr; } .file-main .status-cell { grid-column: 1 / -1; } }
+  .name { font-size: 14px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .badge { display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); text-transform: uppercase; letter-spacing: .03em; }
+  .badge.ok { color: var(--ok-text); border-color: var(--ok-border); background: var(--ok-bg); }
+  .badge.err { color: var(--err-text); border-color: var(--err-border); background: var(--err-bg); }
+  .badge.warn { color: var(--warn-text); border-color: var(--warn-border); background: var(--warn-bg); }
+  .badge.work { color: var(--work-text); border-color: var(--work-border); background: var(--work-bg); }
+  select { width: 100%; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--input-bg); color: var(--text); font: inherit; font-size: 13px; }
+  select:focus { outline: none; border-color: var(--accent); }
+  .status-cell { font-size: 12px; color: var(--muted); min-width: 0; }
+  .status-cell .msg { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .status-cell .err-msg { color: var(--err-text); white-space: normal; }
+  .status-cell .ok-msg { color: var(--ok-text); }
+  .file-actions { display: flex; gap: 6px; justify-content: flex-end; align-items: center; min-width: 30px; }
+  .icon-btn { border: 1px solid var(--line); background: transparent; color: var(--muted); width: 30px; height: 30px; border-radius: 8px; cursor: pointer; font-size: 14px; display: inline-flex; align-items: center; justify-content: center; }
+  .icon-btn:hover:not(:disabled) { color: var(--text); border-color: #4a5f7d; }
+  .icon-btn:disabled { opacity: .45; cursor: not-allowed; }
+
+  .file-foot { margin-top: 8px; display: flex; align-items: center; gap: 10px; min-height: 6px; }
+  .progress-track { flex: 1; height: 4px; background: var(--progress-track); border: 1px solid var(--progress-border); border-radius: 999px; overflow: hidden; min-width: 60px; }
+  .progress-bar { height: 100%; width: 0%; background: var(--accent); transition: width .2s ease; }
+  .progress-bar.done { background: var(--ok); }
+  .progress-bar.error { background: var(--err); }
+  .progress-label { font-size: 11px; color: var(--muted); min-width: 34px; text-align: right; font-variant-numeric: tabular-nums; }
+  .progress-label.done { color: var(--ok-text); }
+  .progress-label.error { color: var(--err-text); }
+
+  .group-list { display: flex; flex-direction: column; gap: 8px; }
+  .group { display: grid; grid-template-columns: minmax(0,1fr) 120px auto; gap: 8px; align-items: center; padding: 10px; background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; }
+  @media (max-width: 520px) { .group { grid-template-columns: 1fr 1fr; } .group .btn { grid-column: 1 / -1; } }
+  .group-name { font-size: 13px; }
+  .group-name span { color: var(--muted); }
+
+  .section { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
+  .check { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; color: var(--text); cursor: pointer; }
+  .check input { margin-top: 2px; width: 16px; height: 16px; accent-color: var(--accent); }
+  .check small { display: block; color: var(--muted); font-weight: normal; margin-top: 2px; }
+
+  .bundle { margin-top: 12px; padding: 12px; background: var(--bundle-bg); border: 1px solid var(--line); border-radius: 10px; }
+  .bundle-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+  .bundle-title { font-size: 14px; font-weight: 600; color: var(--text); }
+  .bundle-list { display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; }
+  .bundle-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 12px; padding: 6px 8px; background: var(--panel2); border: 1px solid var(--bundle-item-border); border-radius: 7px; }
+  .bundle-item .bname { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text); }
+  .bundle-item .bstatus { color: var(--muted); white-space: nowrap; flex-shrink: 0; }
+  .bundle-item .bstatus.ok { color: var(--ok-text); }
+  .bundle-item .bstatus.err { color: var(--err-text); }
+  .bundle-item .bstatus.work { color: var(--work-text); }
+  .bundle-left { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1; }
+  .bundle-order { display: flex; gap: 4px; flex-shrink: 0; }
+  .bundle-order .icon-btn { width: 26px; height: 26px; font-size: 12px; }
+  .bundle-foot { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
+  .bundle-actions { display: flex; align-items: center; gap: 10px; margin-top: 10px; flex-wrap: wrap; }
+  .bundle-outname { font-size: 12px; color: var(--muted); }
+
+  .note { margin-top: 10px; padding: 10px 12px; border-radius: 9px; font-size: 13px; border: 1px solid var(--line); background: var(--bundle-bg); color: var(--muted); }
+  .note.err { border-color: var(--err-border); color: var(--err-text); background: var(--err-bg); }
+  .progress { margin-top: 10px; font-size: 13px; color: var(--muted); min-height: 20px; }
+  .empty { padding: 18px; text-align: center; color: var(--muted); font-size: 13px; border: 1px dashed var(--line); border-radius: 10px; }
+
+  /* Info tooltip */
+  .h-row { display: inline-flex; align-items: center; gap: 8px; }
+  .info-wrap { position: relative; display: inline-flex; align-items: center; }
+  .info-dot {
+    width: 18px; height: 18px; border-radius: 50%;
+    border: 1px solid var(--line); color: var(--muted);
+    background: transparent; font-size: 11px; font-weight: 700;
+    display: inline-flex; align-items: center; justify-content: center;
+    cursor: help; line-height: 1; padding: 0; flex-shrink: 0;
+  }
+  .info-dot:hover, .info-dot:focus { color: var(--text); border-color: var(--accent); outline: none; }
+  .tooltip {
+    position: absolute; left: 50%; top: calc(100% + 8px); transform: translateX(-50%);
+    width: 260px; padding: 9px 10px; border-radius: 8px;
+    background: var(--panel); color: var(--text); border: 1px solid var(--line);
+    box-shadow: 0 8px 24px var(--shadow);
+    font-size: 12px; line-height: 1.45; font-weight: 400;
+    display: none; z-index: 30; text-transform: none; letter-spacing: normal;
+  }
+  .tooltip::before {
+    content: ''; position: absolute; left: 50%; bottom: 100%; transform: translateX(-50%);
+    border: 6px solid transparent; border-bottom-color: var(--line);
+  }
+  .tooltip::after {
+    content: ''; position: absolute; left: 50%; bottom: 100%; transform: translateX(-50%) translateY(1px);
+    border: 6px solid transparent; border-bottom-color: var(--panel);
+  }
+  .info-wrap:hover .tooltip, .info-wrap:focus-within .tooltip { display: block; }
+  .check-label-row { display: inline-flex; align-items: center; gap: 6px; }
+</style>
+<script>
+  (function () {
+    var key = 'media-converter-theme';
+    function getTheme() { try { return localStorage.getItem(key) || 'light'; } catch (e) { return 'light'; } }
+    function sync() {
+      var t = getTheme();
+      document.documentElement.setAttribute('data-theme', t);
+      var cb = document.getElementById('themeToggle');
+      if (cb) { cb.checked = (t === 'dark'); cb.defaultChecked = (t === 'dark'); }
+    }
+    function syncAll() { sync(); setTimeout(sync, 0); setTimeout(sync, 60); setTimeout(sync, 200); setTimeout(sync, 600); setTimeout(sync, 1200); }
+    sync();
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', syncAll);
+    else syncAll();
+    window.addEventListener('pageshow', syncAll);
+    window.addEventListener('load', syncAll);
+    try {
+      new MutationObserver(function () { sync(); }).observe(document.documentElement, { childList: true, subtree: true });
+    } catch (e) {}
+    // Safety net: keep in sync briefly after load (browser form restoration can be late)
+    var n = 0;
+    var iv = setInterval(function () { sync(); if (++n > 20) clearInterval(iv); }, 100);
+  })();
+</script>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>Media Converter</h1>
+      <div class="header-actions">
+        <div class="theme-switch" title="Switch theme">
+          <span class="theme-icon" aria-hidden="true">☀️</span>
+          <label class="switch">
+            <input type="checkbox" id="themeToggle" aria-label="Toggle dark mode" autocomplete="off">
+            <span class="slider"></span>
+          </label>
+          <script>
+            (function(){ try { var t = localStorage.getItem('media-converter-theme') || 'light'; var cb=document.getElementById('themeToggle'); if(cb){cb.checked=(t==='dark'); cb.defaultChecked=(t==='dark');} } catch(e){} })();
+          </script>
+          <span class="theme-icon" aria-hidden="true">🌙</span>
+        </div>
+      </div>
+    </header>
+
+    <div class="grid">
+      <div class="card">
+        <h2>Files</h2>
+        <label class="drop" id="dropZone" tabindex="0" role="button">
+          <input type="file" id="fileInput" multiple>
+          <strong>Drop files here or click to select</strong>
+          <span class="muted">Images, audio, video, PDF. Multiple files supported.</span>
+        </label>
+
+        <div class="toolbar row">
+          <div class="muted" id="fileCount">0 files</div>
+          <div class="spacer"></div>
+          <button class="btn ghost small" id="clearBtn" type="button">Clear all</button>
+        </div>
+
+        <div class="file-list" id="fileList">
+          <div class="empty" id="emptyState">No files added yet.</div>
+        </div>
+
+        <div class="section row">
+          <button class="btn primary" id="convertBtn" type="button">Convert</button>
+          <button class="btn" id="downloadAllBtn" type="button" disabled>Download all as ZIP</button>
+          <div class="spacer"></div>
+          <div class="muted" id="globalStatus"></div>
+        </div>
+        <div class="progress" id="progressText"></div>
+        <div id="globalError" class="note err" style="display:none;"></div>
+      </div>
+
+      <div class="side-col">
+        <div class="card">
+          <div class="h-row" style="margin:0 0 12px;">
+            <h2 style="margin:0;">Group targets</h2>
+            <span class="info-wrap">
+              <button type="button" class="info-dot" aria-label="Info about group targets" aria-describedby="tip-group">i</button>
+              <span class="tooltip" role="tooltip" id="tip-group">Set a target format for all files of the same type. Use "Apply to group" to update them at once. You can still change individual files afterwards.</span>
+            </span>
+          </div>
+          <div class="group-list" id="groupList">
+            <div class="empty" id="groupEmpty">Groups appear when files are added.</div>
+          </div>
+
+          <div class="section" id="pdfOptionWrap" style="display:none;">
+            <label class="check">
+              <input type="checkbox" id="combinePdf" checked>
+              <div>
+                <span class="check-label-row">
+                  <span>Combine all images into one PDF</span>
+                  <span class="info-wrap">
+                    <button type="button" class="info-dot" aria-label="Info about combine PDF" aria-describedby="tip-combine" onclick="event.preventDefault(); event.stopPropagation();">i</button>
+                    <span class="tooltip" role="tooltip" id="tip-combine">Merges all inputs whose target is PDF into a single PDF in the order shown below. If unchecked, each image becomes its own PDF file.</span>
+                  </span>
+                </span>
+              </div>
+            </label>
+
+            <div class="bundle" id="pdfBundle" style="display:none;">
+              <div class="bundle-head">
+                <div>
+                  <div class="h-row">
+                    <div class="bundle-title">Combined PDF</div>
+                    <span class="info-wrap">
+                      <button type="button" class="info-dot" aria-label="Info about combined PDF" aria-describedby="tip-bundle">i</button>
+                      <span class="tooltip" role="tooltip" id="tip-bundle">These images will be merged into one PDF. Use the arrows to change the page order before converting. The download appears here when conversion is done.</span>
+                    </span>
+                  </div>
+                </div>
+                <span class="badge" id="pdfBundleBadge">Ready</span>
+              </div>
+              <div class="bundle-list" id="pdfBundleList"></div>
+              <div class="bundle-foot">
+                <div class="progress-track" style="flex:1;">
+                  <div class="progress-bar" id="pdfBundleBar" style="width:0%"></div>
+                </div>
+                <div class="progress-label" id="pdfBundlePct">0%</div>
+              </div>
+              <div class="bundle-actions">
+                <button class="btn small primary" id="pdfBundleDownload" type="button" disabled>Download PDF</button>
+                <span class="bundle-outname" id="pdfBundleName">combined-images.pdf</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" crossorigin="anonymous"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/@ffmpeg/ffmpeg@0.11.6/dist/ffmpeg.min.js" crossorigin="anonymous"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" crossorigin="anonymous"></script>
+
+<script>
+(() => {
+  'use strict';
+
+  // Theme (default: light, persisted)
+  const THEME_KEY = 'media-converter-theme';
+  const themeToggle = document.getElementById('themeToggle');
+  function applyTheme(theme) {
+    const t = theme === 'dark' ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', t);
+    if (themeToggle) {
+      themeToggle.checked = (t === 'dark');
+      themeToggle.defaultChecked = (t === 'dark');
+    }
+  }
+  function initTheme() {
+    let saved = 'light';
+    try { saved = localStorage.getItem(THEME_KEY) || 'light'; } catch (_) { saved = 'light'; }
+    applyTheme(saved);
+  }
+  if (themeToggle) {
+    themeToggle.addEventListener('change', () => {
+      const t = themeToggle.checked ? 'dark' : 'light';
+      applyTheme(t);
+      try { localStorage.setItem(THEME_KEY, t); } catch (_) {}
+    });
+  }
+  initTheme();
+  window.addEventListener('pageshow', initTheme);
+  window.addEventListener('load', initTheme);
+  document.addEventListener('DOMContentLoaded', initTheme);
+
+  const IMAGE_INPUTS = ['png', 'jpg', 'jpeg', 'webp', 'gif', 'bmp', 'svg', 'heic', 'heif'];
+  const IMAGE_OUTPUTS = ['png', 'jpg', 'webp', 'pdf'];
+  const AUDIO_INPUTS = ['mp3', 'wav', 'ogg', 'flac', 'm4a', 'aac'];
+  const AUDIO_OUTPUTS = ['mp3', 'wav', 'ogg', 'flac'];
+  const VIDEO_INPUTS = ['mp4', 'mkv', 'webm', 'mov', 'avi'];
+  const VIDEO_OUTPUTS = ['mp4', 'mkv', 'webm', 'mov', 'gif'];
+  const PDF_INPUTS = ['pdf'];
+  const PDF_OUTPUTS = ['png', 'jpg', 'webp'];
+  const MIME_BY_EXT = {
+    png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp', gif: 'image/gif',
+    bmp: 'image/bmp', svg: 'image/svg+xml', pdf: 'application/pdf',
+    mp3: 'audio/mpeg', wav: 'audio/wav', ogg: 'audio/ogg', flac: 'audio/flac', m4a: 'audio/mp4', aac: 'audio/aac',
+    mp4: 'video/mp4', mkv: 'video/x-matroska', webm: 'video/webm', mov: 'video/quicktime', avi: 'video/x-msvideo'
+  };
+
+  let items = [];
+  let outputs = [];
+  let nextId = 1;
+  let ffmpeg = null;
+  let ffmpegLoading = null;
+  let combinedPdf = { blob: null, name: 'combined-images.pdf', status: 'idle', progress: 0, message: '' };
+
+  const fileInput = document.getElementById('fileInput');
+  const dropZone = document.getElementById('dropZone');
+  const fileList = document.getElementById('fileList');
+  const emptyState = document.getElementById('emptyState');
+  const groupList = document.getElementById('groupList');
+  const groupEmpty = document.getElementById('groupEmpty');
+  const fileCount = document.getElementById('fileCount');
+  const convertBtn = document.getElementById('convertBtn');
+  const clearBtn = document.getElementById('clearBtn');
+  const downloadAllBtn = document.getElementById('downloadAllBtn');
+  const progressText = document.getElementById('progressText');
+  const globalStatus = document.getElementById('globalStatus');
+  const globalError = document.getElementById('globalError');
+  const pdfOptionWrap = document.getElementById('pdfOptionWrap');
+  const combinePdf = document.getElementById('combinePdf');
+  const pdfBundle = document.getElementById('pdfBundle');
+  const pdfBundleBadge = document.getElementById('pdfBundleBadge');
+  const pdfBundleList = document.getElementById('pdfBundleList');
+  const pdfBundleBar = document.getElementById('pdfBundleBar');
+  const pdfBundlePct = document.getElementById('pdfBundlePct');
+  const pdfBundleDownload = document.getElementById('pdfBundleDownload');
+  const pdfBundleName = document.getElementById('pdfBundleName');
+
+  const uid = () => String(nextId++);
+  const extOf = (name) => { const m = String(name || '').toLowerCase().match(/\.([a-z0-9]+)$/); return m ? m[1] : ''; };
+  const baseOf = (name) => String(name || '').replace(/\.[^.]+$/, '') || 'file';
+  const bytes = (n) => {
+    if (n < 1024) return n + ' B';
+    if (n < 1024 * 1024) return (n / 1024).toFixed(1) + ' KB';
+    if (n < 1024 * 1024 * 1024) return (n / (1024 * 1024)).toFixed(1) + ' MB';
+    return (n / (1024 * 1024 * 1024)).toFixed(2) + ' GB';
+  };
+  const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
+  const escapeHtml = (s) => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+  function kindForExt(ext) {
+    if (IMAGE_INPUTS.includes(ext)) return 'image';
+    if (AUDIO_INPUTS.includes(ext)) return 'audio';
+    if (VIDEO_INPUTS.includes(ext)) return 'video';
+    if (PDF_INPUTS.includes(ext)) return 'pdf';
+    return 'unknown';
+  }
+  function targetsForKind(kind, ext) {
+    if (kind === 'image') return IMAGE_OUTPUTS.filter(t => t !== (ext === 'jpeg' ? 'jpg' : ext));
+    if (kind === 'audio') return AUDIO_OUTPUTS.filter(t => t !== ext);
+    if (kind === 'video') return VIDEO_OUTPUTS.filter(t => t !== ext);
+    if (kind === 'pdf') return PDF_OUTPUTS.slice();
+    return [];
+  }
+  function defaultTarget(kind, ext) {
+    const t = targetsForKind(kind, ext);
+    if (kind === 'image') return t.includes('png') ? 'png' : (t[0] || '');
+    if (kind === 'audio') return t.includes('mp3') ? 'mp3' : (t[0] || '');
+    if (kind === 'video') return t.includes('mp4') ? 'mp4' : (t[0] || '');
+    if (kind === 'pdf') return 'png';
+    return '';
+  }
+  function labelForKind(kind) { return ({ image: 'Image', audio: 'Audio', video: 'Video', pdf: 'PDF', unknown: 'Unknown' })[kind] || kind; }
+  function setGlobalError(msg) { globalError.style.display = msg ? 'block' : 'none'; globalError.textContent = msg || ''; }
+  function setProgress(msg) { progressText.textContent = msg || ''; }
+  function isCombineActive() { return combinePdf.checked && items.some(i => i.kind === 'image' && i.target === 'pdf'); }
+  function combinedMembers() { return items.filter(i => i.kind === 'image' && i.target === 'pdf'); }
+  function resetCombinedPdf() { combinedPdf = { blob: null, name: 'combined-images.pdf', status: 'idle', progress: 0, message: '' }; }
+  function moveBundleMember(itemId, direction) {
+    const members = combinedMembers();
+    const pos = members.findIndex(m => m.id === itemId);
+    if (pos < 0) return;
+    const swapPos = pos + direction;
+    if (swapPos < 0 || swapPos >= members.length) return;
+    const a = members[pos];
+    const b = members[swapPos];
+    const idxA = items.findIndex(i => i.id === a.id);
+    const idxB = items.findIndex(i => i.id === b.id);
+    if (idxA < 0 || idxB < 0) return;
+    const tmp = items[idxA];
+    items[idxA] = items[idxB];
+    items[idxB] = tmp;
+    resetCombinedPdf();
+    for (const m of combinedMembers()) {
+      if (m.status === 'done' || m.status === 'error' || m.status === 'converting') {
+        m.status = 'ready';
+        m.message = '';
+        m.progress = 0;
+        m.outputs = [];
+      }
+    }
+    syncOutputs();
+    render();
+  }
+
+  function syncOutputs() {
+    outputs = [];
+    for (const item of items) {
+      const inCombined = isCombineActive() && item.kind === 'image' && item.target === 'pdf';
+      if (inCombined) continue;
+      if (item.outputs && item.outputs.length) outputs.push(...item.outputs);
+    }
+    if (combinedPdf.blob) outputs.push({ name: combinedPdf.name, blob: combinedPdf.blob });
+    downloadAllBtn.disabled = outputs.length === 0;
+  }
+
+  function render() {
+    fileCount.textContent = `${items.length} file${items.length === 1 ? '' : 's'}`;
+    emptyState.style.display = items.length ? 'none' : 'block';
+    Array.from(fileList.querySelectorAll('.file')).forEach(n => n.remove());
+
+    for (const item of items) {
+      const row = document.createElement('div');
+      row.className = 'file';
+      row.dataset.id = item.id;
+
+      const main = document.createElement('div');
+      main.className = 'file-main';
+
+      const nameCell = document.createElement('div');
+      nameCell.innerHTML = `<div class="name" title="${escapeHtml(item.name)}">${escapeHtml(item.name)}</div>
+        <div class="meta">${bytes(item.file.size)} · ${escapeHtml(labelForKind(item.kind))}</div>`;
+
+      const typeCell = document.createElement('div');
+      typeCell.innerHTML = `<span class="badge">${escapeHtml(item.ext || '?')}</span>`;
+
+      const targetCell = document.createElement('div');
+      if (item.targets.length) {
+        const sel = document.createElement('select');
+        for (const t of item.targets) {
+          const opt = document.createElement('option');
+          opt.value = t; opt.textContent = t.toUpperCase();
+          if (t === item.target) opt.selected = true;
+          sel.appendChild(opt);
+        }
+        sel.addEventListener('change', () => {
+          item.target = sel.value;
+          item.status = item.targets.length ? 'ready' : 'unsupported';
+          item.message = '';
+          item.progress = 0;
+          item.outputs = [];
+          resetCombinedPdf();
+          syncOutputs();
+          render();
+        });
+        targetCell.appendChild(sel);
+      } else {
+        targetCell.innerHTML = `<span class="muted">Not supported</span>`;
+      }
+
+      const statusCell = document.createElement('div');
+      statusCell.className = 'status-cell';
+      statusCell.appendChild(buildStatus(item));
+
+      const actions = document.createElement('div');
+      actions.className = 'file-actions';
+      actions.appendChild(buildActions(item));
+
+      const foot = document.createElement('div');
+      foot.className = 'file-foot';
+      foot.appendChild(buildProgress(item));
+
+      main.append(nameCell, typeCell, targetCell, statusCell, actions);
+      row.append(main, foot);
+      fileList.appendChild(row);
+    }
+
+    renderGroups();
+    renderPdfOption();
+    renderPdfBundle();
+    syncOutputs();
+  }
+
+  function buildStatus(item) {
+    const wrap = document.createElement('div');
+    if (item.status === 'converting') {
+      wrap.innerHTML = `<span class="badge work">Working</span> <span class="msg">${escapeHtml(item.message || 'Converting...')}</span>`;
+    } else if (item.status === 'done') {
+      const extra = item.outputs && item.outputs.length > 1 ? ` (${item.outputs.length} files)` : '';
+      wrap.innerHTML = `<span class="badge ok">Done</span> <span class="ok-msg msg">${escapeHtml((item.message || 'Ready') + extra)}</span>`;
+    } else if (item.status === 'error') {
+      wrap.innerHTML = `<span class="badge err">Error</span><div class="err-msg">${escapeHtml(item.message || 'Conversion failed')}</div>`;
+    } else if (item.status === 'unsupported') {
+      wrap.innerHTML = `<span class="badge warn">Unsupported</span><div class="err-msg">${escapeHtml(item.message || 'Unsupported file type')}</div>`;
+    } else {
+      wrap.innerHTML = `<span class="msg">${escapeHtml(item.message || 'Ready to convert')}</span>`;
+    }
+    return wrap;
+  }
+
+  function buildActions(item) {
+    const frag = document.createDocumentFragment();
+    const inCombined = isCombineActive() && item.kind === 'image' && item.target === 'pdf';
+    if (!inCombined && item.status === 'done' && item.outputs && item.outputs.length === 1) {
+      const dl = document.createElement('button');
+      dl.className = 'btn small primary';
+      dl.textContent = 'Download';
+      dl.addEventListener('click', () => downloadBlob(item.outputs[0].blob, item.outputs[0].name));
+      frag.appendChild(dl);
+    } else if (!inCombined && item.status === 'done' && item.outputs && item.outputs.length > 1) {
+      const dl = document.createElement('button');
+      dl.className = 'btn small primary';
+      dl.textContent = 'Download ZIP';
+      dl.addEventListener('click', () => downloadOutputsAsZip(item.outputs, baseOf(item.name) + '-converted.zip'));
+      frag.appendChild(dl);
+    }
+    const rm = document.createElement('button');
+    rm.className = 'icon-btn';
+    rm.title = 'Remove';
+    rm.textContent = '×';
+    rm.addEventListener('click', () => removeItem(item.id));
+    frag.appendChild(rm);
+    return frag;
+  }
+
+  function buildProgress(item) {
+    const wrap = document.createElement('div');
+    wrap.style.display = 'contents';
+    const track = document.createElement('div');
+    track.className = 'progress-track';
+    const bar = document.createElement('div');
+    bar.className = 'progress-bar';
+    const pct = document.createElement('div');
+    pct.className = 'progress-label';
+
+    let value = clamp(Number(item.progress) || 0, 0, 100);
+    let label = '';
+    if (item.status === 'converting') {
+      value = Math.max(3, value);
+      label = Math.round(value) + '%';
+    } else if (item.status === 'done') {
+      value = 100; bar.classList.add('done'); pct.classList.add('done'); label = '100%';
+    } else if (item.status === 'error') {
+      value = 100; bar.classList.add('error'); pct.classList.add('error'); label = 'Error';
+    } else {
+      value = 0; label = '';
+      track.style.visibility = 'hidden';
+      pct.style.visibility = 'hidden';
+    }
+
+    bar.style.width = value + '%';
+    pct.textContent = label;
+    track.appendChild(bar);
+    wrap.append(track, pct);
+    return wrap;
+  }
+
+  function renderStatusOnly(id) {
+    const item = items.find(i => i.id === id);
+    const row = fileList.querySelector('.file[data-id="' + CSS.escape(id) + '"]');
+    if (!item || !row) { renderPdfBundle(); syncOutputs(); return; }
+    const statusCell = row.querySelector('.status-cell');
+    statusCell.innerHTML = '';
+    statusCell.appendChild(buildStatus(item));
+    const actions = row.querySelector('.file-actions');
+    actions.innerHTML = '';
+    actions.appendChild(buildActions(item));
+    const foot = row.querySelector('.file-foot');
+    foot.innerHTML = '';
+    foot.appendChild(buildProgress(item));
+    renderPdfBundle();
+    syncOutputs();
+  }
+
+  function renderGroups() {
+    const groups = new Map();
+    for (const item of items) {
+      if (!item.targets.length) continue;
+      const key = item.kind + ':' + item.ext;
+      if (!groups.has(key)) groups.set(key, { kind: item.kind, ext: item.ext, targets: item.targets, count: 0 });
+      groups.get(key).count++;
+    }
+    groupList.querySelectorAll('.group').forEach(n => n.remove());
+    groupEmpty.style.display = groups.size ? 'none' : 'block';
+
+    for (const g of groups.values()) {
+      const row = document.createElement('div');
+      row.className = 'group';
+      const label = document.createElement('div');
+      label.className = 'group-name';
+      label.innerHTML = '<strong>' + escapeHtml(g.ext.toUpperCase()) + '</strong> <span>(' + g.count + ' file' + (g.count===1?'':'s') + ', ' + escapeHtml(labelForKind(g.kind)) + ')</span>';
+
+      const sel = document.createElement('select');
+      for (const t of g.targets) {
+        const opt = document.createElement('option');
+        opt.value = t; opt.textContent = t.toUpperCase();
+        sel.appendChild(opt);
+      }
+      const current = items.filter(i => i.kind === g.kind && i.ext === g.ext).map(i => i.target);
+      const freq = {};
+      for (const c of current) freq[c] = (freq[c] || 0) + 1;
+      const best = Object.keys(freq).sort((a,b) => freq[b]-freq[a])[0];
+      if (best) sel.value = best;
+
+      const apply = document.createElement('button');
+      apply.className = 'btn small';
+      apply.textContent = 'Apply to group';
+      apply.addEventListener('click', () => {
+        for (const item of items) {
+          if (item.kind === g.kind && item.ext === g.ext && item.targets.includes(sel.value)) {
+            item.target = sel.value;
+            item.status = item.targets.length ? 'ready' : item.status;
+            item.message = '';
+            item.progress = 0;
+            item.outputs = [];
+          }
+        }
+        resetCombinedPdf();
+        syncOutputs();
+        render();
+      });
+
+      row.append(label, sel, apply);
+      groupList.appendChild(row);
+    }
+  }
+
+  function renderPdfOption() {
+    const hasImageToPdf = items.some(i => i.kind === 'image' && i.target === 'pdf');
+    pdfOptionWrap.style.display = hasImageToPdf ? 'block' : 'none';
+  }
+
+  function renderPdfBundle() {
+    const active = isCombineActive();
+    const members = combinedMembers();
+    pdfBundle.style.display = (active && members.length > 0) ? 'block' : 'none';
+    if (!(active && members.length > 0)) return;
+
+    pdfBundleName.textContent = combinedPdf.name || 'combined-images.pdf';
+
+    pdfBundleBadge.className = 'badge';
+    if (combinedPdf.status === 'working') { pdfBundleBadge.classList.add('work'); pdfBundleBadge.textContent = 'Working'; }
+    else if (combinedPdf.status === 'done') { pdfBundleBadge.classList.add('ok'); pdfBundleBadge.textContent = 'Done'; }
+    else if (combinedPdf.status === 'error') { pdfBundleBadge.classList.add('err'); pdfBundleBadge.textContent = 'Error'; }
+    else { pdfBundleBadge.textContent = 'Ready'; }
+
+    pdfBundleList.innerHTML = '';
+    members.forEach((item, idx) => {
+      const row = document.createElement('div');
+      row.className = 'bundle-item';
+
+      const left = document.createElement('div');
+      left.className = 'bundle-left';
+
+      const order = document.createElement('div');
+      order.className = 'bundle-order';
+      const up = document.createElement('button');
+      up.className = 'icon-btn';
+      up.type = 'button';
+      up.title = 'Move up';
+      up.textContent = '↑';
+      up.disabled = idx === 0 || combinedPdf.status === 'working';
+      up.addEventListener('click', () => moveBundleMember(item.id, -1));
+      const down = document.createElement('button');
+      down.className = 'icon-btn';
+      down.type = 'button';
+      down.title = 'Move down';
+      down.textContent = '↓';
+      down.disabled = idx === members.length - 1 || combinedPdf.status === 'working';
+      down.addEventListener('click', () => moveBundleMember(item.id, 1));
+      order.append(up, down);
+
+      const name = document.createElement('div');
+      name.className = 'bname';
+      name.title = item.name;
+      name.textContent = (idx + 1) + '. ' + item.name;
+      left.append(order, name);
+
+      const st = document.createElement('div');
+      st.className = 'bstatus';
+      if (item.status === 'done') { st.classList.add('ok'); st.textContent = 'Included'; }
+      else if (item.status === 'error') { st.classList.add('err'); st.textContent = 'Error'; }
+      else if (item.status === 'converting') { st.classList.add('work'); st.textContent = 'Working'; }
+      else { st.textContent = 'Ready'; }
+      row.append(left, st);
+      pdfBundleList.appendChild(row);
+    });
+
+    const pct = clamp(combinedPdf.progress || 0, 0, 100);
+    pdfBundleBar.style.width = pct + '%';
+    pdfBundleBar.className = 'progress-bar' + (combinedPdf.status === 'done' ? ' done' : combinedPdf.status === 'error' ? ' error' : '');
+    pdfBundlePct.textContent = (combinedPdf.status === 'error' && !combinedPdf.blob) ? 'Error' : (Math.round(pct) + '%');
+    pdfBundlePct.className = 'progress-label' + (combinedPdf.status === 'done' ? ' done' : combinedPdf.status === 'error' ? ' error' : '');
+
+    pdfBundleDownload.disabled = !(combinedPdf.status === 'done' && combinedPdf.blob);
+    pdfBundleDownload.onclick = () => {
+      if (combinedPdf.blob) downloadBlob(combinedPdf.blob, combinedPdf.name || 'combined-images.pdf');
+    };
+  }
+
+  function addFiles(fileListLike) {
+    const files = Array.from(fileListLike || []);
+    for (const file of files) {
+      const ext = extOf(file.name);
+      const kind = kindForExt(ext);
+      const targets = targetsForKind(kind, ext);
+      items.push({
+        id: uid(),
+        file,
+        name: file.name,
+        ext: ext || '(none)',
+        kind,
+        targets,
+        target: defaultTarget(kind, ext),
+        status: targets.length ? 'ready' : 'unsupported',
+        message: targets.length ? '' : 'Unsupported file type',
+        progress: 0,
+        outputs: []
+      });
+    }
+    if (files.length) {
+      resetCombinedPdf();
+      setGlobalError('');
+      render();
+    }
+  }
+
+  function removeItem(id) {
+    const idx = items.findIndex(i => i.id === id);
+    if (idx >= 0) items.splice(idx, 1);
+    resetCombinedPdf();
+    syncOutputs();
+    render();
+  }
+
+  function clearAll() {
+    items = [];
+    outputs = [];
+    resetCombinedPdf();
+    setGlobalError('');
+    setProgress('');
+    globalStatus.textContent = '';
+    render();
+  }
+
+  function downloadBlob(blob, name) {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  async function downloadOutputsAsZip(list, filename) {
+    const zip = new JSZip();
+    const used = new Map();
+    for (const out of list) {
+      let name = out.name;
+      const n = (used.get(name) || 0) + 1;
+      used.set(name, n);
+      if (n > 1) {
+        const e = extOf(name);
+        const b = baseOf(name);
+        name = b + '-' + n + (e ? '.' + e : '');
+      }
+      zip.file(name, out.blob);
+    }
+    const blob = await zip.generateAsync({ type: 'blob', compression: 'DEFLATE', compressionOptions: { level: 6 } });
+    downloadBlob(blob, filename || 'converted-files.zip');
+  }
+
+  async function downloadAllZip() {
+    if (!outputs.length) return;
+    downloadAllBtn.disabled = true;
+    downloadAllBtn.textContent = 'Packing ZIP...';
+    try {
+      await downloadOutputsAsZip(outputs, 'converted-files.zip');
+    } catch (err) {
+      setGlobalError('ZIP creation failed: ' + (err && err.message ? err.message : String(err)));
+    } finally {
+      downloadAllBtn.textContent = 'Download all as ZIP';
+      downloadAllBtn.disabled = outputs.length === 0;
+    }
+  }
+
+  function readAsArrayBuffer(file) {
+    return new Promise((resolve, reject) => {
+      const r = new FileReader();
+      r.onload = () => resolve(r.result);
+      r.onerror = () => reject(r.error || new Error('Failed to read file'));
+      r.readAsArrayBuffer(file);
+    });
+  }
+
+  function canvasToBlob(canvas, mime, quality) {
+    return new Promise((resolve, reject) => {
+      canvas.toBlob((blob) => {
+        if (blob) resolve(blob);
+        else reject(new Error('Failed to create image output'));
+      }, mime, quality);
+    });
+  }
+
+  async function loadImageElement(srcUrl) {
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      img.onload = () => resolve(img);
+      img.onerror = () => reject(new Error('Image could not be decoded by this browser'));
+      img.decoding = 'async';
+      img.src = srcUrl;
+    });
+  }
+
+  async function rasterizeToCanvas(blob, ext) {
+    let objectUrl = null;
+    try {
+      objectUrl = URL.createObjectURL(blob);
+      try {
+        const img = await loadImageElement(objectUrl);
+        const canvas = document.createElement('canvas');
+        const w = img.naturalWidth || img.width;
+        const h = img.naturalHeight || img.height;
+        if (!w || !h) throw new Error('Image has no dimensions');
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0);
+        return { canvas, cleanup: () => { if (objectUrl) URL.revokeObjectURL(objectUrl); } };
+      } catch (nativeErr) {
+        if ((ext === 'heic' || ext === 'heif') && typeof heic2any === 'function') {
+          const converted = await heic2any({ blob, toType: 'image/png' });
+          const pngBlob = Array.isArray(converted) ? converted[0] : converted;
+          const url2 = URL.createObjectURL(pngBlob);
+          try {
+            const img2 = await loadImageElement(url2);
+            const canvas = document.createElement('canvas');
+            canvas.width = img2.naturalWidth || img2.width;
+            canvas.height = img2.naturalHeight || img2.height;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img2, 0, 0);
+            return { canvas, cleanup: () => { URL.revokeObjectURL(url2); if (objectUrl) URL.revokeObjectURL(objectUrl); } };
+          } catch (e2) {
+            URL.revokeObjectURL(url2);
+            throw e2;
+          }
+        }
+        throw nativeErr;
+      }
+    } catch (err) {
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+      if (ext === 'heic' || ext === 'heif') {
+        throw new Error('HEIC/HEIF could not be decoded in this browser. Try another browser or convert the file beforehand.');
+      }
+      throw err;
+    }
+  }
+
+  async function convertImageToImageBlob(file, ext, targetExt) {
+    const { canvas, cleanup } = await rasterizeToCanvas(file, ext);
+    try {
+      const mime = targetExt === 'jpg' ? 'image/jpeg' : (MIME_BY_EXT[targetExt] || 'image/png');
+      let outCanvas = canvas;
+      if (targetExt === 'jpg') {
+        const flat = document.createElement('canvas');
+        flat.width = canvas.width; flat.height = canvas.height;
+        const ctx = flat.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, flat.width, flat.height);
+        ctx.drawImage(canvas, 0, 0);
+        outCanvas = flat;
+      }
+      const quality = (targetExt === 'jpg' || targetExt === 'webp') ? 0.92 : undefined;
+      return await canvasToBlob(outCanvas, mime, quality);
+    } finally {
+      cleanup();
+    }
+  }
+
+  async function canvasToPdfBlob(canvas) {
+    const { jsPDF } = window.jspdf || {};
+    if (!jsPDF) throw new Error('PDF library (jsPDF) not loaded');
+    const w = canvas.width;
+    const h = canvas.height;
+    const orientation = w >= h ? 'landscape' : 'portrait';
+    const pdf = new jsPDF({ orientation, unit: 'px', format: [w, h] });
+    const dataUrl = canvas.toDataURL('image/png');
+    pdf.addImage(dataUrl, 'PNG', 0, 0, w, h, undefined, 'FAST');
+    return pdf.output('blob');
+  }
+
+  async function combineCanvasesToPdfBlob(canvases) {
+    const { jsPDF } = window.jspdf || {};
+    if (!jsPDF) throw new Error('PDF library (jsPDF) not loaded');
+    if (!canvases.length) throw new Error('No images to combine');
+    let pdf = null;
+    for (let i = 0; i < canvases.length; i++) {
+      const canvas = canvases[i];
+      const w = canvas.width;
+      const h = canvas.height;
+      const orientation = w >= h ? 'landscape' : 'portrait';
+      if (i === 0) pdf = new jsPDF({ orientation, unit: 'px', format: [w, h] });
+      else pdf.addPage([w, h], orientation);
+      const dataUrl = canvas.toDataURL('image/png');
+      pdf.addImage(dataUrl, 'PNG', 0, 0, w, h, undefined, 'FAST');
+    }
+    return pdf.output('blob');
+  }
+
+  async function ensurePdfJsWorker() {
+    if (window.pdfjsLib && !window.pdfjsLib.__workerConfigured) {
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+      window.pdfjsLib.__workerConfigured = true;
+    }
+  }
+
+  async function convertPdfToImages(file, targetExt, onProgress) {
+    ensurePdfJsWorker();
+    if (!window.pdfjsLib) throw new Error('pdf.js library not loaded.');
+    const data = new Uint8Array(await readAsArrayBuffer(file));
+    const pdf = await pdfjsLib.getDocument({ data }).promise;
+    const results = [];
+    const total = pdf.numPages;
+    for (let pageNum = 1; pageNum <= total; pageNum++) {
+      onProgress && onProgress('Rendering page ' + pageNum + '/' + total + '...', ((pageNum - 1) / total) * 100);
+      const page = await pdf.getPage(pageNum);
+      const viewport = page.getViewport({ scale: 2 });
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.floor(viewport.width);
+      canvas.height = Math.floor(viewport.height);
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      await page.render({ canvasContext: ctx, viewport }).promise;
+      const mime = targetExt === 'jpg' ? 'image/jpeg' : (MIME_BY_EXT[targetExt] || 'image/png');
+      const quality = (targetExt === 'jpg' || targetExt === 'webp') ? 0.92 : undefined;
+      const blob = await canvasToBlob(canvas, mime, quality);
+      const suffix = total > 1 ? ('-p' + pageNum) : '';
+      results.push({ name: baseOf(file.name) + suffix + '.' + targetExt, blob });
+      onProgress && onProgress('Rendered ' + pageNum + '/' + total, (pageNum / total) * 100);
+    }
+    return results;
+  }
+
+  function isSecureForFfmpeg() {
+    return window.isSecureContext && location.protocol !== 'file:';
+  }
+
+  async function ensureFfmpeg(onProgress) {
+    if (ffmpeg && ffmpeg.isLoaded()) return ffmpeg;
+    if (ffmpegLoading) return ffmpegLoading;
+    if (!window.FFmpeg) throw new Error('ffmpeg.wasm library not loaded. Check your internet connection or CDN access.');
+    if (!isSecureForFfmpeg()) {
+      throw new Error('Audio/video conversion requires localhost or HTTPS (not file://). Start with serve.py.');
+    }
+    if (typeof SharedArrayBuffer === 'undefined') {
+      const swSupported = window.isSecureContext && 'serviceWorker' in navigator;
+      if (swSupported && !window.crossOriginIsolated) {
+        throw new Error('SharedArrayBuffer is not available yet. The page is enabling cross-origin isolation (needed for ffmpeg.wasm) and should reload automatically. Please refresh once if it does not.');
+      }
+      throw new Error('SharedArrayBuffer is not available. Use HTTPS/localhost (e.g. GitHub Pages or serve.py) and reload the page so cross-origin isolation can be enabled.');
+    }
+    ffmpegLoading = (async () => {
+      const { createFFmpeg } = FFmpeg;
+      ffmpeg = createFFmpeg({
+        log: false,
+        corePath: 'https://unpkg.com/@ffmpeg/core@0.11.0/dist/ffmpeg-core.js'
+      });
+      ffmpeg.setProgress(({ ratio }) => {
+        if (onProgress && ratio >= 0 && ratio <= 1) {
+          onProgress('FFmpeg: ' + Math.round(ratio * 100) + '%', 15 + ratio * 80);
+        }
+      });
+      onProgress && onProgress('Loading ffmpeg.wasm (first time can take a while)...', 5);
+      await ffmpeg.load();
+      return ffmpeg;
+    })();
+    try {
+      return await ffmpegLoading;
+    } catch (e) {
+      ffmpegLoading = null;
+      ffmpeg = null;
+      throw e;
+    }
+  }
+
+  function ffmpegArgsFor(targetExt) {
+    switch (targetExt) {
+      case 'mp3': return ['-vn', '-c:a', 'libmp3lame', '-q:a', '4'];
+      case 'wav': return ['-vn', '-c:a', 'pcm_s16le'];
+      case 'ogg': return ['-vn', '-c:a', 'libvorbis', '-q:a', '4'];
+      case 'flac': return ['-vn', '-c:a', 'flac'];
+      case 'mp4': return ['-c:v', 'mpeg4', '-q:v', '5', '-c:a', 'aac', '-b:a', '128k', '-movflags', '+faststart'];
+      case 'mkv': return ['-c:v', 'mpeg4', '-q:v', '5', '-c:a', 'aac', '-b:a', '128k'];
+      case 'webm': return ['-c:v', 'libvpx', '-crf', '30', '-b:v', '0', '-c:a', 'libvorbis', '-b:a', '128k'];
+      case 'mov': return ['-c:v', 'mpeg4', '-q:v', '5', '-c:a', 'aac', '-b:a', '128k'];
+      case 'gif': return ['-vf', 'fps=10,scale=480:-1:flags=lanczos', '-loop', '0', '-an'];
+      default: return [];
+    }
+  }
+
+  function mimeForTarget(targetExt, kind) {
+    if (MIME_BY_EXT[targetExt]) return MIME_BY_EXT[targetExt];
+    if (kind === 'audio') return 'audio/octet-stream';
+    if (kind === 'video') return 'video/octet-stream';
+    return 'application/octet-stream';
+  }
+
+  async function convertWithFfmpeg(file, targetExt, kind, onProgress) {
+    const ff = await ensureFfmpeg(onProgress);
+    const inName = 'input_' + Date.now() + '_' + Math.random().toString(16).slice(2) + '.' + (extOf(file.name) || 'bin');
+    const outName = 'output_' + Date.now() + '_' + Math.random().toString(16).slice(2) + '.' + targetExt;
+    onProgress && onProgress('Reading file...', 10);
+    const data = await FFmpeg.fetchFile(file);
+    try { ff.FS('unlink', inName); } catch (_) {}
+    try { ff.FS('unlink', outName); } catch (_) {}
+    ff.FS('writeFile', inName, data);
+    onProgress && onProgress('Converting with ffmpeg...', 15);
+    const args = ['-i', inName].concat(ffmpegArgsFor(targetExt)).concat(['-y', outName]);
+    try {
+      await ff.run.apply(ff, args);
+    } catch (err) {
+      try { ff.FS('unlink', outName); } catch (_) {}
+      onProgress && onProgress('Retrying with basic settings...', 20);
+      await ff.run('-i', inName, '-y', outName);
+    }
+    const outData = ff.FS('readFile', outName);
+    try { ff.FS('unlink', inName); } catch (_) {}
+    try { ff.FS('unlink', outName); } catch (_) {}
+    const blob = new Blob([outData.buffer], { type: mimeForTarget(targetExt, kind) });
+    return { name: baseOf(file.name) + '.' + targetExt, blob };
+  }
+
+  function setItem(item, patch) {
+    Object.assign(item, patch);
+    renderStatusOnly(item.id);
+  }
+
+  async function convertAll() {
+    if (!items.length) { setGlobalError('Add at least one file first.'); return; }
+    setGlobalError('');
+    for (const item of items) {
+      if (item.targets.length) {
+        item.status = 'ready';
+        item.message = '';
+        item.progress = 0;
+        item.outputs = [];
+      }
+    }
+    resetCombinedPdf();
+    syncOutputs();
+    render();
+
+    convertBtn.disabled = true;
+    downloadAllBtn.disabled = true;
+    globalStatus.textContent = 'Converting...';
+
+    try {
+      const combine = combinePdf.checked;
+      const pdfItems = items.filter(i => i.kind === 'image' && i.target === 'pdf' && i.targets.length);
+      const handledPdfIds = new Set();
+
+      if (combine && pdfItems.length > 0) {
+        combinedPdf.status = 'working';
+        combinedPdf.progress = 2;
+        combinedPdf.message = 'Preparing images...';
+        renderPdfBundle();
+
+        const canvases = [];
+        for (let i = 0; i < pdfItems.length; i++) {
+          const item = pdfItems[i];
+          setItem(item, { status: 'converting', message: 'Preparing for PDF (' + (i + 1) + '/' + pdfItems.length + ')...', progress: 10 });
+          setProgress('Preparing ' + item.name + ' for combined PDF...');
+          try {
+            const { canvas, cleanup } = await rasterizeToCanvas(item.file, item.ext);
+            canvas.__cleanup = cleanup;
+            canvases.push({ item, canvas });
+            setItem(item, { status: 'converting', message: 'Added to combined PDF', progress: 60 });
+          } catch (err) {
+            setItem(item, { status: 'error', message: (err && err.message ? err.message : String(err)), progress: 100 });
+          }
+          combinedPdf.progress = 5 + ((i + 1) / pdfItems.length) * 70;
+          renderPdfBundle();
+        }
+
+        const good = canvases.filter(c => c && c.canvas);
+        if (good.length > 0) {
+          try {
+            setProgress('Building combined PDF...');
+            combinedPdf.progress = 80;
+            renderPdfBundle();
+            const pdfBlob = await combineCanvasesToPdfBlob(good.map(c => c.canvas));
+            combinedPdf.blob = pdfBlob;
+            combinedPdf.name = 'combined-images.pdf';
+            combinedPdf.status = 'done';
+            combinedPdf.progress = 100;
+            for (const g of good) {
+              setItem(g.item, { status: 'done', message: 'Included in combined PDF', progress: 100, outputs: [] });
+              handledPdfIds.add(g.item.id);
+            }
+          } catch (err) {
+            combinedPdf.status = 'error';
+            combinedPdf.progress = 100;
+            combinedPdf.message = err && err.message ? err.message : String(err);
+            for (const g of good) {
+              setItem(g.item, { status: 'error', message: 'Combined PDF failed: ' + (err && err.message ? err.message : String(err)), progress: 100 });
+            }
+          } finally {
+            for (const c of canvases) {
+              if (c.canvas && c.canvas.__cleanup) c.canvas.__cleanup();
+            }
+          }
+        } else {
+          combinedPdf.status = 'error';
+          combinedPdf.progress = 100;
+          combinedPdf.message = 'No images could be prepared.';
+        }
+        renderPdfBundle();
+        syncOutputs();
+      }
+
+      const remaining = items.filter(i => !handledPdfIds.has(i.id));
+      for (const item of remaining) {
+        if (!item.targets.length) { setItem(item, { status: 'unsupported', message: 'Unsupported file type', progress: 0 }); continue; }
+        if (!item.target) { setItem(item, { status: 'error', message: 'No target format selected', progress: 100 }); continue; }
+
+        setItem(item, { status: 'converting', message: 'Starting...', progress: 5 });
+        try {
+          let resultOutputs = [];
+          if (item.kind === 'image' && item.target === 'pdf') {
+            setProgress('Converting ' + item.name + ' to PDF...');
+            setItem(item, { status: 'converting', message: 'Rendering image...', progress: 25 });
+            const { canvas, cleanup } = await rasterizeToCanvas(item.file, item.ext);
+            try {
+              setItem(item, { status: 'converting', message: 'Building PDF...', progress: 70 });
+              const blob = await canvasToPdfBlob(canvas);
+              resultOutputs = [{ name: baseOf(item.name) + '.pdf', blob }];
+            } finally {
+              cleanup();
+            }
+          } else if (item.kind === 'image') {
+            setProgress('Converting ' + item.name + '...');
+            setItem(item, { status: 'converting', message: 'Rendering...', progress: 25 });
+            const blob = await convertImageToImageBlob(item.file, item.ext, item.target);
+            resultOutputs = [{ name: baseOf(item.name) + '.' + item.target, blob }];
+          } else if (item.kind === 'pdf') {
+            setProgress('Converting ' + item.name + '...');
+            resultOutputs = await convertPdfToImages(item.file, item.target, (msg, pct) => {
+              setItem(item, { status: 'converting', message: msg, progress: clamp(pct || 0, 0, 99) });
+              setProgress(item.name + ': ' + msg);
+            });
+          } else if (item.kind === 'audio' || item.kind === 'video') {
+            setProgress('Converting ' + item.name + ' (ffmpeg)...');
+            const out = await convertWithFfmpeg(item.file, item.target, item.kind, (msg, pct) => {
+              setItem(item, { status: 'converting', message: msg, progress: clamp(pct || 0, 0, 99) });
+              setProgress(item.name + ': ' + msg);
+            });
+            resultOutputs = [out];
+          } else {
+            throw new Error('Unsupported conversion.');
+          }
+
+          item.outputs = resultOutputs;
+          setItem(item, { status: 'done', message: resultOutputs.length > 1 ? ('Created ' + resultOutputs.length + ' files') : 'Converted', progress: 100, outputs: resultOutputs });
+          syncOutputs();
+        } catch (err) {
+          console.error('Conversion error', item.name, err);
+          setItem(item, { status: 'error', message: (err && err.message ? err.message : String(err)), progress: 100, outputs: [] });
+          syncOutputs();
+        }
+      }
+
+      const ok = items.filter(i => i.status === 'done').length;
+      const failed = items.filter(i => i.status === 'error').length;
+      globalStatus.textContent = 'Done: ' + ok + ' ok' + (failed ? (', ' + failed + ' failed') : '') + '.';
+      setProgress('');
+    } finally {
+      convertBtn.disabled = false;
+      downloadAllBtn.disabled = outputs.length === 0;
+      renderPdfBundle();
+      syncOutputs();
+    }
+  }
+
+  fileInput.addEventListener('change', (e) => {
+    addFiles(e.target.files);
+    fileInput.value = '';
+  });
+  dropZone.addEventListener('dragover', (e) => { e.preventDefault(); dropZone.classList.add('dragover'); });
+  dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
+  dropZone.addEventListener('drop', (e) => {
+    e.preventDefault();
+    dropZone.classList.remove('dragover');
+    if (e.dataTransfer && e.dataTransfer.files) addFiles(e.dataTransfer.files);
+  });
+  dropZone.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fileInput.click(); }
+  });
+
+  clearBtn.addEventListener('click', clearAll);
+  convertBtn.addEventListener('click', () => { convertAll(); });
+  downloadAllBtn.addEventListener('click', downloadAllZip);
+  combinePdf.addEventListener('change', () => {
+    resetCombinedPdf();
+    for (const item of items) {
+      if (item.kind === 'image' && item.target === 'pdf') {
+        item.status = 'ready';
+        item.message = '';
+        item.progress = 0;
+        item.outputs = [];
+      }
+    }
+    syncOutputs();
+    render();
+  });
+
+  ensurePdfJsWorker();
+  render();
+})();
+</script>
+</body>
+</html>
