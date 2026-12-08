@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Media Converter</title>
-<script src="./lib/coi-serviceworker.js"></script>
+<script src="coi-serviceworker.js"></script>
 <style>
   :root {
     /* Default: light mode */
@@ -370,7 +370,7 @@
   const AUDIO_INPUTS = ['mp3', 'wav', 'ogg', 'flac', 'm4a', 'aac'];
   const AUDIO_OUTPUTS = ['mp3', 'wav', 'ogg', 'flac'];
   const VIDEO_INPUTS = ['mp4', 'mkv', 'webm', 'mov', 'avi'];
-  const VIDEO_OUTPUTS = ['mp4', 'mkv', 'webm', 'mov', 'gif'];
+  const VIDEO_OUTPUTS = ['mp4', 'mkv', 'webm', 'mov', 'gif', 'mp3', 'wav', 'ogg', 'flac', 'm4a'];
   const PDF_INPUTS = ['pdf'];
   const PDF_OUTPUTS = ['png', 'jpg', 'webp'];
   const MIME_BY_EXT = {
@@ -1027,14 +1027,14 @@
     if (ffmpegLoading) return ffmpegLoading;
     if (!window.FFmpeg) throw new Error('ffmpeg.wasm library not loaded. Check your internet connection or CDN access.');
     if (!isSecureForFfmpeg()) {
-      throw new Error('Audio/video conversion requires localhost or HTTPS (not file://). Start with serve.py.');
+      throw new Error('Audio/video conversion requires a secure context (HTTPS or localhost).');
     }
     if (typeof SharedArrayBuffer === 'undefined') {
       const swSupported = window.isSecureContext && 'serviceWorker' in navigator;
       if (swSupported && !window.crossOriginIsolated) {
         throw new Error('SharedArrayBuffer is not available yet. The page is enabling cross-origin isolation (needed for ffmpeg.wasm) and should reload automatically. Please refresh once if it does not.');
       }
-      throw new Error('SharedArrayBuffer is not available. Use HTTPS/localhost (e.g. GitHub Pages or serve.py) and reload the page so cross-origin isolation can be enabled.');
+      throw new Error('SharedArrayBuffer is not available. A secure context with cross-origin isolation is required for audio/video conversion.');
     }
     ffmpegLoading = (async () => {
       const { createFFmpeg } = FFmpeg;
@@ -1066,6 +1066,7 @@
       case 'wav': return ['-vn', '-c:a', 'pcm_s16le'];
       case 'ogg': return ['-vn', '-c:a', 'libvorbis', '-q:a', '4'];
       case 'flac': return ['-vn', '-c:a', 'flac'];
+      case 'm4a': return ['-vn', '-c:a', 'aac', '-b:a', '192k'];
       case 'mp4': return ['-c:v', 'mpeg4', '-q:v', '5', '-c:a', 'aac', '-b:a', '128k', '-movflags', '+faststart'];
       case 'mkv': return ['-c:v', 'mpeg4', '-q:v', '5', '-c:a', 'aac', '-b:a', '128k'];
       case 'webm': return ['-c:v', 'libvpx', '-crf', '30', '-b:v', '0', '-c:a', 'libvorbis', '-b:a', '128k'];
@@ -1073,6 +1074,29 @@
       case 'gif': return ['-vf', 'fps=10,scale=480:-1:flags=lanczos', '-loop', '0', '-an'];
       default: return [];
     }
+  }
+
+  function isAudioTarget(ext) {
+    return ['mp3', 'wav', 'ogg', 'flac', 'm4a', 'aac'].includes(ext);
+  }
+
+  function canTryFastCopy(sourceExt, targetExt) {
+    if (!targetExt || targetExt === 'gif') return false;
+    const src = (sourceExt || '').toLowerCase();
+    const dst = (targetExt || '').toLowerCase();
+    if (src === dst) return false;
+    // Audio extraction: try copying the audio stream first (fast if codec already fits container).
+    if (isAudioTarget(dst)) return true;
+    // Video/container remux: only try for common compatible container pairs.
+    const videoContainers = ['mp4', 'mkv', 'mov', 'webm'];
+    return videoContainers.includes(src) && videoContainers.includes(dst);
+  }
+
+  function fastCopyArgsFor(targetExt) {
+    if (isAudioTarget(targetExt)) return ['-vn', '-c:a', 'copy'];
+    const args = ['-c', 'copy'];
+    if (targetExt === 'mp4' || targetExt === 'mov') args.push('-movflags', '+faststart');
+    return args;
   }
 
   function mimeForTarget(targetExt, kind) {
@@ -1084,27 +1108,52 @@
 
   async function convertWithFfmpeg(file, targetExt, kind, onProgress) {
     const ff = await ensureFfmpeg(onProgress);
-    const inName = 'input_' + Date.now() + '_' + Math.random().toString(16).slice(2) + '.' + (extOf(file.name) || 'bin');
+    const sourceExt = extOf(file.name);
+    const inName = 'input_' + Date.now() + '_' + Math.random().toString(16).slice(2) + '.' + (sourceExt || 'bin');
     const outName = 'output_' + Date.now() + '_' + Math.random().toString(16).slice(2) + '.' + targetExt;
     onProgress && onProgress('Reading file...', 10);
     const data = await FFmpeg.fetchFile(file);
     try { ff.FS('unlink', inName); } catch (_) {}
     try { ff.FS('unlink', outName); } catch (_) {}
     ff.FS('writeFile', inName, data);
-    onProgress && onProgress('Converting with ffmpeg...', 15);
-    const args = ['-i', inName].concat(ffmpegArgsFor(targetExt)).concat(['-y', outName]);
-    try {
-      await ff.run.apply(ff, args);
-    } catch (err) {
+
+    const tryRun = async (args, label, pct) => {
       try { ff.FS('unlink', outName); } catch (_) {}
-      onProgress && onProgress('Retrying with basic settings...', 20);
-      await ff.run('-i', inName, '-y', outName);
+      onProgress && onProgress(label, pct);
+      await ff.run.apply(ff, args);
+    };
+
+    const fastArgs = ['-i', inName].concat(fastCopyArgsFor(targetExt)).concat(['-y', outName]);
+    const encodeArgs = ['-i', inName].concat(ffmpegArgsFor(targetExt)).concat(['-y', outName]);
+    const basicArgs = ['-i', inName, '-y', outName];
+
+    let usedFastMode = false;
+    if (canTryFastCopy(sourceExt, targetExt)) {
+      try {
+        const fastLabel = isAudioTarget(targetExt) ? 'Fast mode: extracting audio track...' : 'Fast mode: remuxing (no re-encode)...';
+        await tryRun(fastArgs, fastLabel, 15);
+        usedFastMode = true;
+      } catch (_) {
+        // Fast copy is not always possible (codec/container mismatch). Fall back to full conversion.
+      }
     }
+
+    if (!usedFastMode) {
+      onProgress && onProgress(isAudioTarget(targetExt) ? 'Extracting/converting audio...' : 'Converting with ffmpeg...', 15);
+      try {
+        await tryRun(encodeArgs, isAudioTarget(targetExt) ? 'Extracting/converting audio...' : 'Converting with ffmpeg...', 15);
+      } catch (err) {
+        try { ff.FS('unlink', outName); } catch (_) {}
+        onProgress && onProgress('Retrying with basic settings...', 20);
+        await ff.run('-i', inName, '-y', outName);
+      }
+    }
+
     const outData = ff.FS('readFile', outName);
     try { ff.FS('unlink', inName); } catch (_) {}
     try { ff.FS('unlink', outName); } catch (_) {}
-    const blob = new Blob([outData.buffer], { type: mimeForTarget(targetExt, kind) });
-    return { name: baseOf(file.name) + '.' + targetExt, blob };
+    const blob = new Blob([outData.buffer], { type: mimeForTarget(targetExt, isAudioTarget(targetExt) ? 'audio' : kind) });
+    return { name: baseOf(file.name) + '.' + targetExt, blob, usedFastMode };
   }
 
   function setItem(item, patch) {
@@ -1226,12 +1275,22 @@
               setProgress(item.name + ': ' + msg);
             });
           } else if (item.kind === 'audio' || item.kind === 'video') {
-            setProgress('Converting ' + item.name + ' (ffmpeg)...');
+            const extractingAudio = item.kind === 'video' && isAudioTarget(item.target);
+            setProgress((extractingAudio ? 'Extracting audio from ' : 'Converting ') + item.name + ' (ffmpeg)...');
             const out = await convertWithFfmpeg(item.file, item.target, item.kind, (msg, pct) => {
               setItem(item, { status: 'converting', message: msg, progress: clamp(pct || 0, 0, 99) });
               setProgress(item.name + ': ' + msg);
             });
             resultOutputs = [out];
+            item.outputs = resultOutputs;
+            const doneMsg = resultOutputs.length > 1
+              ? ('Created ' + resultOutputs.length + ' files')
+              : (extractingAudio
+                ? (out.usedFastMode ? 'Audio extracted (fast mode)' : 'Audio extracted')
+                : (out.usedFastMode ? 'Converted (fast mode)' : 'Converted'));
+            setItem(item, { status: 'done', message: doneMsg, progress: 100, outputs: resultOutputs });
+            syncOutputs();
+            continue;
           } else {
             throw new Error('Unsupported conversion.');
           }
