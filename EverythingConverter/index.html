@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Media Converter</title>
-<script src="coi-serviceworker.js"></script>
+<script src="./lib/coi-serviceworker.js"></script>
 <style>
   :root {
     /* Default: light mode */
@@ -1040,7 +1040,7 @@
       const { createFFmpeg } = FFmpeg;
       ffmpeg = createFFmpeg({
         log: false,
-        corePath: './lib/ffmpeg-core.js'
+        corePath: new URL('./lib/ffmpeg-core.js', window.location.href).href
       });
       ffmpeg.setProgress(({ ratio }) => {
         if (onProgress && ratio >= 0 && ratio <= 1) {
