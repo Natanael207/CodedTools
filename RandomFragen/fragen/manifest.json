@@ -1,3 +1,4 @@
 [
-  { "file": "bibelfragen.json", "title": "Bibel-Wissensfragen" }
+  { "file": "bibelfragen.json", "title": "Bibel-Wissensfragen" },
+  { "file": "allgemeinwissen.json", "title": "Allgemeinwissen" }
 ]
