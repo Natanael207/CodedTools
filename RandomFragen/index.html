@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f8fb">
+  <title>Fragen</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top-actions" id="top-actions">
+    <button class="icon-button" id="settings-button" aria-label="Einstellungen" title="Einstellungen">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.3a3.7 3.7 0 1 0 0 7.4 3.7 3.7 0 0 0 0-7.4Zm9 4.7v-2l-2.2-.6a7.3 7.3 0 0 0-.7-1.7l1.2-1.9-1.4-1.4-1.9 1.2a7.3 7.3 0 0 0-1.7-.7L13.7 3h-2l-.6 2.2a7.3 7.3 0 0 0-1.7.7L7.5 4.7 6.1 6.1l1.2 1.9a7.3 7.3 0 0 0-.7 1.7L4.4 10.3v2l2.2.6a7.3 7.3 0 0 0 .7 1.7l-1.2 1.9 1.4 1.4 1.9-1.2a7.3 7.3 0 0 0 1.7.7l.6 2.2h2l.6-2.2a7.3 7.3 0 0 0 1.7-.7l1.9 1.2 1.4-1.4-1.2-1.9a7.3 7.3 0 0 0 .7-1.7L21 13Z"/></svg>
+    </button>
+    <button class="icon-button" id="editor-button" aria-label="Fragen erstellen" title="Fragen erstellen">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v16H6.5A2.5 2.5 0 0 0 4 20.5Zm0 0v16M8 6h8M8 9h8M8 12h5"/><path d="m15.5 15.5 4-4 2 2-4 4-2.5.5Z"/></svg>
+    </button>
+    <button class="icon-button hidden" id="back-button" aria-label="Zurück" title="Zurück">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m0 0 7-7m-7 7 7 7"/></svg>
+    </button>
+  </header>
+
+  <main>
+    <section id="home-view" class="view home-view" aria-label="Schwierigkeit auswählen">
+      <button class="difficulty-tile hard" data-difficulty="schwer">schwer</button>
+      <button class="difficulty-tile medium" data-difficulty="mittel">mittel</button>
+      <button class="difficulty-tile easy" data-difficulty="einfach">einfach</button>
+    </section>
+
+    <section id="settings-view" class="view settings-view hidden">
+      <div class="settings-content">
+        <h1>Einstellungen</h1>
+        <div class="setting-row">
+          <div>
+            <strong>Zufallsmodus</strong>
+            <p id="mode-description">Fragen werden gemischt und nacheinander gezeigt.</p>
+          </div>
+          <label class="switch" aria-label="Zufallsmodus wechseln">
+            <input type="checkbox" id="random-mode">
+            <span class="slider"></span>
+          </label>
+        </div>
+        <div class="mode-labels"><span>Semi-Zufall</span><span>Richtiger Zufall</span></div>
+        <h2>Fragensammlungen</h2>
+        <p class="subtle">Alle Dateien sind standardmässig eingeschaltet. Deine Auswahl bleibt auf diesem Gerät gespeichert.</p>
+        <div id="file-list" class="file-list"></div>
+        <div id="standalone-import" class="standalone-import hidden">
+          <label class="file-picker">JSON-Fragensammlung(en) von deinem Gerät hinzufügen
+            <input type="file" id="import-question-files" accept=".json,application/json" multiple>
+          </label>
+          <p class="subtle">In der Einzeldatei werden importierte Sammlungen in diesem Browser gespeichert.</p>
+        </div>
+        <p id="settings-message" class="subtle"></p>
+      </div>
+    </section>
+
+    <section id="editor-view" class="view editor-view hidden">
+      <div class="editor-content">
+        <h1>Fragen erstellen</h1>
+        <p class="subtle">Bearbeite jeweils eine Fragensammlung. Die Änderungen werden nicht automatisch auf die Webseite geladen.</p>
+        <div class="editor-toolbar">
+          <label class="file-picker">JSON-Datei vom Gerät laden
+            <input type="file" id="local-json" accept=".json,application/json">
+          </label>
+          <label class="select-label">Vorlage aus der Webseite
+            <select id="template-select"><option value="">Vorlage auswählen …</option></select>
+          </label>
+          <button class="icon-button trash-button" id="new-file" aria-label="Alle Fragen löschen" title="Alle Fragen löschen">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m3 0-.8 13H6.8L6 7m4 4v5m4-5v5"/></svg>
+          </button>
+          <button class="primary-button" id="download-json">JSON herunterladen</button>
+        </div>
+        <div class="editor-name-row">
+          <label>Dateiname <input id="download-name" type="text" value="fragen.json" maxlength="80"></label>
+        </div>
+        <div id="editor-questions" class="editor-questions"></div>
+        <button class="secondary-button add-question-bottom" id="add-question">+ Frage hinzufügen</button>
+        <p id="editor-message" class="subtle" role="status"></p>
+      </div>
+    </section>
+
+    <section id="question-view" class="view question-view hidden" aria-live="polite">
+      <div class="question-card" id="question-card" role="button" tabindex="0" aria-label="Tippe zum Anzeigen der Lösung">
+        <p class="question-kicker" id="question-kicker"></p>
+        <h1 id="question-text"></h1>
+        <div id="answer-area" class="answer-area hidden">
+          <div class="answer-rule"></div>
+          <p id="answer-text"></p>
+          <span class="tap-hint">Nochmals tippen, um zurückzugehen</span>
+        </div>
+        <span id="question-hint" class="tap-hint">Tippe irgendwo, um die Lösung zu sehen</span>
+      </div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
