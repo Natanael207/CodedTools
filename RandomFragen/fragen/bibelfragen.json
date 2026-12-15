@@ -1,0 +1,452 @@
+[
+  {
+    "frage": "Wie hiess der erste Mensch in der biblischen Erzählung?",
+    "antwort": "Adam. (1. Mose 2,7)",
+    "schwierigkeit": "einfach"
+  },
+  {
+    "frage": "Wie hiess die erste Frau?",
+    "antwort": "Eva. (1. Mose 3,20)",
+    "schwierigkeit": "einfach"
+  },
+  {
+    "frage": "Wer baute ein Schiff, um seine Familie und Tiere vor der Flut zu retten?",
+    "antwort": "Noah. (1. Mose 6,13–22)",
+    "schwierigkeit": "einfach"
+  },
+  {
+    "frage": "Wie hiess Abrahams Frau?",
+    "antwort": "Sara. (1. Mose 17,15)",
+    "schwierigkeit": "einfach"
+  },
+  {
+    "frage": "Wie hiess der Sohn, den Sara und Abraham bekamen?",
+    "antwort": "Isaak. (1. Mose 21,1–3)",
+    "schwierigkeit": "einfach"
+  },
+  {
+    "frage": "Wie hiessen die Zwillingssöhne von Isaak und Rebekka?",
+    "antwort": "Esau und Jakob. (1. Mose 25,24–26)",
+    "schwierigkeit": "einfach"
+  },
+  {
+    "frage": "Welchen neuen Namen erhielt Jakob?",
+    "antwort": "Israel. (1. Mose 32,29)",
+    "schwierigkeit": "einfach"
+  },
+  {
+    "frage": "In welches Land wurde Josef gebracht, nachdem seine Brüder ihn verkauft hatten?",
+    "antwort": "Nach Ägypten. (1. Mose 37,28,36)",
+    "schwierigkeit": "einfach"
+  },
+  {
+    "frage": "Wo wurde Mose als Baby in einem Körbchen gefunden?",
+    "antwort": "Im Schilf am Ufer des Nils; die Tochter des Pharaos fand ihn. (2. Mose 2,3–10)",
+    "schwierigkeit": "einfach"
+  },
+  {
+    "frage": "Was sah Mose, als Gott ihn am Horeb berief?",
+    "antwort": "Einen brennenden Dornbusch, der nicht verbrannte. (2. Mose 3,1–4)",
+    "schwierigkeit": "einfach"
+  },
+  {
+    "frage": "Wie hiess das Brot, das die Israeliten in der Wüste als Nahrung erhielten?",
+    "antwort": "Manna. (2. Mose 16,14–15)",
+    "schwierigkeit": "einfach"
+  },
+  {
+    "frage": "Welches Meer durchquerten die Israeliten beim Auszug aus Ägypten?",
+    "antwort": "Das Schilfmeer, traditionell oft Rotes Meer genannt. (2. Mose 14,21–22)",
+    "schwierigkeit": "einfach"
+  },
+  {
+    "frage": "Wer führte die Israeliten nach Mose ins verheissene Land?",
+    "antwort": "Josua. (Josua 1,1–2)",
+    "schwierigkeit": "einfach"
+  },
+  {
+    "frage": "Wie hiess der erste König Israels?",
+    "antwort": "Saul. (1. Samuel 10,1,24)",
+    "schwierigkeit": "einfach"
+  },
+  {
+    "frage": "Welchen Riesen besiegte David mit einer Schleuder?",
+    "antwort": "Goliat. (1. Samuel 17,49–50)",
+    "schwierigkeit": "einfach"
+  },
+  {
+    "frage": "Welches Instrument spielte David für König Saul?",
+    "antwort": "Eine Harfe beziehungsweise Leier. (1. Samuel 16,23)",
+    "schwierigkeit": "einfach"
+  },
+  {
+    "frage": "Welcher König liess den ersten Tempel in Jerusalem bauen?",
+    "antwort": "Salomo. (1. Könige 6,1–2)",
+    "schwierigkeit": "einfach"
+  },
+  {
+    "frage": "Von welchem Tier wurde Jona verschluckt?",
+    "antwort": "Von einem grossen Fisch. (Jona 2,1; in manchen Übersetzungen 1,17)",
+    "schwierigkeit": "einfach"
+  },
+  {
+    "frage": "In welche Grube wurde Daniel geworfen?",
+    "antwort": "In eine Löwengrube. (Daniel 6,17)",
+    "schwierigkeit": "einfach"
+  },
+  {
+    "frage": "Wie hiess Esthers Cousin und Pflegevater?",
+    "antwort": "Mordechai. (Esther 2,7)",
+    "schwierigkeit": "einfach"
+  },
+  {
+    "frage": "In welcher Stadt wurde Jesus geboren?",
+    "antwort": "In Bethlehem. (Matthäus 2,1)",
+    "schwierigkeit": "einfach"
+  },
+  {
+    "frage": "Wie hiess die Mutter von Jesus?",
+    "antwort": "Maria. (Lukas 1,30–31)",
+    "schwierigkeit": "einfach"
+  },
+  {
+    "frage": "Wer taufte Jesus im Jordan?",
+    "antwort": "Johannes der Täufer. (Matthäus 3,13–17)",
+    "schwierigkeit": "einfach"
+  },
+  {
+    "frage": "Bei welchem Anlass verwandelte Jesus Wasser in Wein?",
+    "antwort": "Bei einer Hochzeit in Kana. (Johannes 2,1–11)",
+    "schwierigkeit": "einfach"
+  },
+  {
+    "frage": "Wie viele Apostel wählte Jesus aus?",
+    "antwort": "Zwölf. (Lukas 6,13)",
+    "schwierigkeit": "einfach"
+  },
+  {
+    "frage": "Mit welchen Lebensmitteln speiste Jesus die fünftausend Menschen?",
+    "antwort": "Mit fünf Broten und zwei Fischen. (Markus 6,38–44)",
+    "schwierigkeit": "einfach"
+  },
+  {
+    "frage": "Wie heisst das Gebet, das Jesus seine Jünger lehrte?",
+    "antwort": "Das Vaterunser. (Matthäus 6,9–13)",
+    "schwierigkeit": "einfach"
+  },
+  {
+    "frage": "Welcher Jünger verriet Jesus?",
+    "antwort": "Judas Iskariot. (Matthäus 26,14–16)",
+    "schwierigkeit": "einfach"
+  },
+  {
+    "frage": "Welcher Jünger verleugnete Jesus dreimal?",
+    "antwort": "Petrus. (Lukas 22,54–62)",
+    "schwierigkeit": "einfach"
+  },
+  {
+    "frage": "An welchem Tag ist Jesus nach den Evangelien auferstanden?",
+    "antwort": "Am dritten Tag. (Lukas 24,6–7; 1. Korinther 15,4)",
+    "schwierigkeit": "einfach"
+  },
+  {
+    "frage": "Was bedeuteten die Träume des Pharaos, die Josef deutete?",
+    "antwort": "Auf sieben Jahre Überfluss sollten sieben Jahre Hungersnot folgen. (1. Mose 41,25–30)",
+    "schwierigkeit": "mittel"
+  },
+  {
+    "frage": "Wie hiess der Ort, an dem Jakob nach seinem Traum eine Stele errichtete?",
+    "antwort": "Bet-El. (1. Mose 28,18–19)",
+    "schwierigkeit": "mittel"
+  },
+  {
+    "frage": "Wie hiess Moses Bruder, der ihm als Sprecher zur Seite stand?",
+    "antwort": "Aaron. (2. Mose 4,14–16)",
+    "schwierigkeit": "mittel"
+  },
+  {
+    "frage": "Welches Fest erinnert an die Befreiung der Israeliten aus Ägypten?",
+    "antwort": "Das Passafest. (2. Mose 12,14,26–27)",
+    "schwierigkeit": "mittel"
+  },
+  {
+    "frage": "Welche Stadtmauern stürzten ein, nachdem die Israeliten um die Stadt gezogen waren?",
+    "antwort": "Die Mauern von Jericho. (Josua 6,1–20)",
+    "schwierigkeit": "mittel"
+  },
+  {
+    "frage": "Welche Frau war Richterin und Prophetin in Israel?",
+    "antwort": "Debora. (Richter 4,4)",
+    "schwierigkeit": "mittel"
+  },
+  {
+    "frage": "Wie viele Männer blieben bei Gideon, nachdem sein Heer verkleinert worden war?",
+    "antwort": "Dreihundert. (Richter 7,7)",
+    "schwierigkeit": "mittel"
+  },
+  {
+    "frage": "Wie hiess Ruths Schwiegermutter?",
+    "antwort": "Noomi. (Rut 1,2–4)",
+    "schwierigkeit": "mittel"
+  },
+  {
+    "frage": "Wie hiess der Sohn Hannas, den sie dem Dienst am Heiligtum anvertraute?",
+    "antwort": "Samuel. (1. Samuel 1,20,27–28)",
+    "schwierigkeit": "mittel"
+  },
+  {
+    "frage": "Welcher Prophet konfrontierte König David nach dessen Vergehen mit Batseba und Urija?",
+    "antwort": "Der Prophet Natan. (2. Samuel 12,1–7)",
+    "schwierigkeit": "mittel"
+  },
+  {
+    "frage": "Auf welchem Berg trat Elija den Propheten Baals entgegen?",
+    "antwort": "Auf dem Berg Karmel. (1. Könige 18,19–20)",
+    "schwierigkeit": "mittel"
+  },
+  {
+    "frage": "Welcher Prophet übernahm nach Elijas Weggang seinen Dienst?",
+    "antwort": "Elischa. (2. Könige 2,9–15)",
+    "schwierigkeit": "mittel"
+  },
+  {
+    "frage": "Welchen Beruf hatte Nehemia am persischen Königshof?",
+    "antwort": "Er war Mundschenk des Königs. (Nehemia 1,11)",
+    "schwierigkeit": "mittel"
+  },
+  {
+    "frage": "Welchen hebräischen Namen trug Esther?",
+    "antwort": "Hadassa. (Esther 2,7)",
+    "schwierigkeit": "mittel"
+  },
+  {
+    "frage": "Wer deutete die rätselhafte Schrift an der Wand bei einem Fest des Königs Belsazar?",
+    "antwort": "Daniel. (Daniel 5,13–28)",
+    "schwierigkeit": "mittel"
+  },
+  {
+    "frage": "Wie hiessen die drei Freunde Daniels mit ihren babylonischen Namen?",
+    "antwort": "Schadrach, Meschach und Abed-Nego. (Daniel 1,6–7)",
+    "schwierigkeit": "mittel"
+  },
+  {
+    "frage": "Wie hiess die Frau des Propheten Hosea?",
+    "antwort": "Gomer. (Hosea 1,3)",
+    "schwierigkeit": "mittel"
+  },
+  {
+    "frage": "Welcher Prophet kündigte an, dass ein künftiger Herrscher aus Bethlehem kommen werde?",
+    "antwort": "Micha. (Micha 5,1–2)",
+    "schwierigkeit": "mittel"
+  },
+  {
+    "frage": "Welcher Engel kündigte Maria die Geburt Jesu an?",
+    "antwort": "Der Engel Gabriel. (Lukas 1,26–31)",
+    "schwierigkeit": "mittel"
+  },
+  {
+    "frage": "Welcher Pharisäer besuchte Jesus nachts?",
+    "antwort": "Nikodemus. (Johannes 3,1–2)",
+    "schwierigkeit": "mittel"
+  },
+  {
+    "frage": "Wie hiess der Zöllner, der auf einen Baum kletterte, um Jesus zu sehen?",
+    "antwort": "Zachäus. (Lukas 19,1–4)",
+    "schwierigkeit": "mittel"
+  },
+  {
+    "frage": "In welchem Ort lebten Marta, Maria und Lazarus?",
+    "antwort": "In Betanien. (Johannes 11,1)",
+    "schwierigkeit": "mittel"
+  },
+  {
+    "frage": "Wie hiess der Mann aus Kyrene, der Jesu Kreuz tragen musste?",
+    "antwort": "Simon von Kyrene. (Markus 15,21)",
+    "schwierigkeit": "mittel"
+  },
+  {
+    "frage": "Wer wurde durch das Los als Apostel an Judas’ Stelle gewählt?",
+    "antwort": "Matthias. (Apostelgeschichte 1,23–26)",
+    "schwierigkeit": "mittel"
+  },
+  {
+    "frage": "Wer gilt in der Apostelgeschichte als erster christlicher Märtyrer?",
+    "antwort": "Stephanus. (Apostelgeschichte 7,54–60)",
+    "schwierigkeit": "mittel"
+  },
+  {
+    "frage": "In welche Stadt war Saulus unterwegs, als er Jesus in einer Vision begegnete?",
+    "antwort": "Nach Damaskus. (Apostelgeschichte 9,1–6)",
+    "schwierigkeit": "mittel"
+  },
+  {
+    "frage": "Welche drei Geschenke brachten die Sterndeuter dem Jesuskind?",
+    "antwort": "Gold, Weihrauch und Myrrhe. (Matthäus 2,11)",
+    "schwierigkeit": "mittel"
+  },
+  {
+    "frage": "Welcher Beiname des Apostels Thomas bedeutet «Zwilling»?",
+    "antwort": "Didymus. (Johannes 20,24; 21,2)",
+    "schwierigkeit": "mittel"
+  },
+  {
+    "frage": "Bei welchem Fest empfingen die Jünger den Heiligen Geist und sprachen in anderen Sprachen?",
+    "antwort": "Am Pfingstfest. (Apostelgeschichte 2,1–4)",
+    "schwierigkeit": "mittel"
+  },
+  {
+    "frage": "Welchen Beruf übte Paulus neben seiner Missionsarbeit aus?",
+    "antwort": "Er war Zeltmacher. (Apostelgeschichte 18,3)",
+    "schwierigkeit": "mittel"
+  },
+  {
+    "frage": "Wie hiess der König Israels, der bei einer Totenbeschwörerin in En-Dor Rat suchte?",
+    "antwort": "König Saul. (1. Samuel 28,7–8)",
+    "schwierigkeit": "schwer"
+  },
+  {
+    "frage": "Wie hiess der Richter, der den Moabiterkönig Eglon tötete?",
+    "antwort": "Ehud. (Richter 3,15–21)",
+    "schwierigkeit": "schwer"
+  },
+  {
+    "frage": "Wie hiess der Vater des Richters Simson?",
+    "antwort": "Manoach. (Richter 13,2)",
+    "schwierigkeit": "schwer"
+  },
+  {
+    "frage": "Welche Frau tötete den Heerführer Sisera, als er in ihrem Zelt Zuflucht suchte?",
+    "antwort": "Jael. (Richter 4,17–21)",
+    "schwierigkeit": "schwer"
+  },
+  {
+    "frage": "Auf welchem Berg starb Mose, nachdem er das verheissene Land gesehen hatte?",
+    "antwort": "Auf dem Berg Nebo, im Gebiet des Pisga. (5. Mose 34,1,5)",
+    "schwierigkeit": "schwer"
+  },
+  {
+    "frage": "Welcher Stamm Israels wurde besonders für den Dienst am Heiligtum eingesetzt?",
+    "antwort": "Der Stamm Levi. (4. Mose 3,5–10)",
+    "schwierigkeit": "schwer"
+  },
+  {
+    "frage": "Was schenkte Jakob Josef, das bei seinen Brüdern Eifersucht auslöste?",
+    "antwort": "Ein besonderes Gewand, oft «bunter Rock» genannt. (1. Mose 37,3–4)",
+    "schwierigkeit": "schwer"
+  },
+  {
+    "frage": "Welcher König liess den Tempel ausbessern, als dabei ein Buch des Gesetzes gefunden wurde?",
+    "antwort": "König Josia. (2. Könige 22,3–11)",
+    "schwierigkeit": "schwer"
+  },
+  {
+    "frage": "Welcher persische König erlaubte den Verbannten, zurückzukehren und den Tempel in Jerusalem wieder aufzubauen?",
+    "antwort": "Kyrus. (Esra 1,1–4)",
+    "schwierigkeit": "schwer"
+  },
+  {
+    "frage": "Wie hiess der König, bei dessen Fest eine Hand rätselhafte Worte an die Wand schrieb?",
+    "antwort": "Belsazar. (Daniel 5,1–5)",
+    "schwierigkeit": "schwer"
+  },
+  {
+    "frage": "Welchen babylonischen Namen erhielt Daniel?",
+    "antwort": "Beltschazar. (Daniel 1,7)",
+    "schwierigkeit": "schwer"
+  },
+  {
+    "frage": "Welcher babylonische König eroberte Jerusalem und zerstörte den Tempel?",
+    "antwort": "Nebukadnezar, König von Babylon. (2. Könige 25,8–10)",
+    "schwierigkeit": "schwer"
+  },
+  {
+    "frage": "Welcher Prophet sah in einer Vision ein Tal voller verdorrter Knochen?",
+    "antwort": "Ezechiel. (Ezechiel 37,1–14)",
+    "schwierigkeit": "schwer"
+  },
+  {
+    "frage": "Wie hiess der junge Mitarbeiter, der Paulus und Barnabas in Perge verliess und nach Jerusalem zurückkehrte?",
+    "antwort": "Johannes Markus. (Apostelgeschichte 13,5,13)",
+    "schwierigkeit": "schwer"
+  },
+  {
+    "frage": "Welcher Statthalter folgte Felix und hörte Paulus’ Verteidigung an?",
+    "antwort": "Porcius Festus. (Apostelgeschichte 24,27; 25,1–4)",
+    "schwierigkeit": "schwer"
+  },
+  {
+    "frage": "An wen berief sich Paulus, als er als römischer Bürger ein höheres Gericht verlangte?",
+    "antwort": "Auf den Kaiser. (Apostelgeschichte 25,10–12)",
+    "schwierigkeit": "schwer"
+  },
+  {
+    "frage": "In welcher Stadt wurden die Jünger laut Apostelgeschichte zuerst «Christen» genannt?",
+    "antwort": "In Antiochia. (Apostelgeschichte 11,26)",
+    "schwierigkeit": "schwer"
+  },
+  {
+    "frage": "Auf welcher Insel befand sich Johannes, als er die Offenbarung empfing?",
+    "antwort": "Auf Patmos. (Offenbarung 1,9)",
+    "schwierigkeit": "schwer"
+  },
+  {
+    "frage": "In welchem Fluss sollte Naaman sich siebenmal waschen, um von seiner Krankheit rein zu werden?",
+    "antwort": "Im Jordan. (2. Könige 5,10,14)",
+    "schwierigkeit": "schwer"
+  },
+  {
+    "frage": "Auf welchen Bergen kam die Arche nach der Flut zur Ruhe?",
+    "antwort": "Auf dem Gebirge Ararat. (1. Mose 8,4)",
+    "schwierigkeit": "schwer"
+  },
+  {
+    "frage": "Wie hiess die Schwester von Mose und Aaron, die als Prophetin bezeichnet wird?",
+    "antwort": "Mirjam. (2. Mose 15,20; 4. Mose 26,59)",
+    "schwierigkeit": "schwer"
+  },
+  {
+    "frage": "Wie hiess der Mann, den Ruth nach ihrer Rückkehr nach Bethlehem heiratete?",
+    "antwort": "Boas. (Rut 4,13)",
+    "schwierigkeit": "schwer"
+  },
+  {
+    "frage": "Welche Frau begegnete dem auferstandenen Jesus als Erste in der Erzählung des Johannesevangeliums?",
+    "antwort": "Maria aus Magdala. (Johannes 20,1,11–18)",
+    "schwierigkeit": "schwer"
+  },
+  {
+    "frage": "Welcher Priester betreute den jungen Samuel am Heiligtum in Schilo?",
+    "antwort": "Eli. (1. Samuel 1,9; 2,11)",
+    "schwierigkeit": "schwer"
+  },
+  {
+    "frage": "In welchem Evangelium steht das Gleichnis vom barmherzigen Samariter?",
+    "antwort": "Im Lukasevangelium. (Lukas 10,25–37)",
+    "schwierigkeit": "schwer"
+  },
+  {
+    "frage": "In welchem Brief steht der Satz, dass der Glaube ohne Werke tot ist?",
+    "antwort": "Im Jakobusbrief. (Jakobus 2,17,26)",
+    "schwierigkeit": "schwer"
+  },
+  {
+    "frage": "In welcher Stadt sangen Paulus und Silas im Gefängnis, bevor ein Erdbeben die Türen öffnete?",
+    "antwort": "In Philippi. (Apostelgeschichte 16,12,25–26)",
+    "schwierigkeit": "schwer"
+  },
+  {
+    "frage": "In welcher Stadt heilte Jesus den blinden Bartimäus, als er die Stadt verliess?",
+    "antwort": "In Jericho. (Markus 10,46–52)",
+    "schwierigkeit": "schwer"
+  },
+  {
+    "frage": "Wie hiess der Bach, an dem Elija sich während einer Dürre auf Gottes Anweisung aufhielt?",
+    "antwort": "Der Bach Kerit. (1. Könige 17,2–6)",
+    "schwierigkeit": "schwer"
+  },
+  {
+    "frage": "Welcher König bat Gott in einem Traum um ein verständiges Herz, um das Volk gerecht zu regieren?",
+    "antwort": "Salomo. (1. Könige 3,5–12)",
+    "schwierigkeit": "schwer"
+  }
+]
