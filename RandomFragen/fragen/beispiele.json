@@ -1,0 +1,8 @@
+[
+  { "frage": "Wie viele Minuten hat eine Stunde?", "antwort": "60 Minuten", "schwierigkeit": "einfach" },
+  { "frage": "Welcher Planet ist als Roter Planet bekannt?", "antwort": "Der Mars", "schwierigkeit": "einfach" },
+  { "frage": "Wie heisst der grösste Ozean der Erde?", "antwort": "Der Pazifische Ozean", "schwierigkeit": "mittel" },
+  { "frage": "In welchem Jahr fiel die Berliner Mauer?", "antwort": "1989", "schwierigkeit": "mittel" },
+  { "frage": "Was ist die Hauptstadt von Kirgisistan?", "antwort": "Bischkek", "schwierigkeit": "schwer" },
+  { "frage": "Welches chemische Element hat das Symbol W?", "antwort": "Wolfram", "schwierigkeit": "schwer" }
+]
